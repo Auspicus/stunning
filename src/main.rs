@@ -23,7 +23,7 @@ fn main() {
         panic!("Response did not contain the same transaction ID")
     }
 
-    let mut reader = response.reader();
+    let mut reader = response.body();
     let addr = reader
         .find(|a| a.attribute_type() == StunMessageAttributeType::MAPPED_ADDRESS)
         .expect("Failed to find at least one MAPPED_ADDRESS attribute")

@@ -1,5 +1,6 @@
 use std::net::Ipv4Addr;
 
+/// https://www.rfc-editor.org/rfc/rfc3489#section-11.1
 #[non_exhaustive]
 pub struct StunMessageType {}
 impl StunMessageType {
@@ -7,12 +8,23 @@ impl StunMessageType {
     pub const BINDING_RESPONSE: u16 = 0x0101;
 }
 
+/// https://www.rfc-editor.org/rfc/rfc8489#section-18.3.1
 #[non_exhaustive]
 pub struct StunMessageAttributeType {}
 impl StunMessageAttributeType {
+    /// https://www.rfc-editor.org/rfc/rfc8489#section-14.1
     pub const MAPPED_ADDRESS: u16 = 0x0001;
 }
 
+/// https://www.rfc-editor.org/rfc/rfc8489#page-37
+#[non_exhaustive]
+pub struct StunMessageMappedAddressFamily {}
+impl StunMessageMappedAddressFamily {
+    pub const IPV4_FAMILY: u16 = 0x0001;
+    pub const IPV6_FAMILY: u16 = 0x0002;
+}
+
+/// https://www.rfc-editor.org/rfc/rfc8489#section-14
 #[derive(Debug)]
 pub struct StunMessageAttribute<'a> {
     attribute_type: &'a [u8],
@@ -48,7 +60,7 @@ impl<'a> StunMessageAttribute<'a> {
     }
 }
 
-// https://www.rfc-editor.org/rfc/rfc3489#section-11.1
+/// https://www.rfc-editor.org/rfc/rfc8489#section-5
 #[derive(Debug)]
 pub struct StunMessage<'a> {
     message_type: &'a [u8],
@@ -88,15 +100,15 @@ impl<'a> StunMessage<'a> {
         })
     }
 
-    pub fn parse_message_type(&self) -> u16 {
+    pub fn message_type(&self) -> u16 {
         (self.message_type[0] as u16) << 8 | self.message_type[1] as u16
     }
 
-    pub fn parse_message_length(&self) -> u16 {
+    pub fn message_length(&self) -> u16 {
         (self.message_length[0] as u16) << 8 | self.message_length[1] as u16
     }
 
-    pub fn parse_magic_cookie(&self) -> u32 {
+    pub fn magic_cookie(&self) -> u32 {
         (self.magic_cookie[4] as u32) << 24
             | (self.magic_cookie[5] as u32) << 16
             | (self.magic_cookie[6] as u32) << 8
@@ -107,7 +119,7 @@ impl<'a> StunMessage<'a> {
         self.transaction_id
     }
 
-    pub fn reader(&'a self) -> StunMessageBodyReader<'a> {
+    pub fn body(&'a self) -> StunMessageBodyReader<'a> {
         StunMessageBodyReader {
             msg: self,
             index: 0,
