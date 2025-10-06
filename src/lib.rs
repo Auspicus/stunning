@@ -20,8 +20,8 @@ impl StunMessageAttributeType {
 #[non_exhaustive]
 pub struct StunMessageMappedAddressFamily {}
 impl StunMessageMappedAddressFamily {
-    pub const IPV4_FAMILY: u16 = 0x0001;
-    pub const IPV6_FAMILY: u16 = 0x0002;
+    pub const IPV4_FAMILY: u8 = 0x01;
+    pub const IPV6_FAMILY: u8 = 0x02;
 }
 
 /// https://www.rfc-editor.org/rfc/rfc8489#section-14
@@ -51,7 +51,7 @@ impl<'a> StunMessageAttribute<'a> {
             return None;
         }
         let family: u8 = v[1];
-        if family != 0x01 {
+        if family != StunMessageMappedAddressFamily::IPV4_FAMILY {
             return None;
         }
 
